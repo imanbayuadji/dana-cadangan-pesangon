@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="charter">
+  <title>Kalkulator Dana Cadangan Pesangon — UU No. 27 Tahun 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Charter Style Tokens */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      --font-headline: 'Libre Caslon Text', Georgia, serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-label: 'Inter', system-ui, -apple-system, sans-serif;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* 2. Shared & Semantic Tokens */
+      --positive: #2d5a4a;
+      --positive-surface: #e7f1ed;
+      --warning: #8f4f0e;
+      --warning-surface: #f9efe0;
+      --error-surface: #faeaea;
+      --primary-hover: #1d2f56;
+      --focus: #14213d;
+      --nav-brass-ink: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+      --muted-on-navy: color-mix(in srgb, var(--on-primary) 78%, var(--primary));
+      --brass-border-on-navy: color-mix(in srgb, var(--outline) 55%, var(--primary));
+
+      /* Type scale (Focused Tool / Dashboard) */
+      --display-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Typography helpers */
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .serif-head {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .tabular-num {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Login Gate */
+    .login-screen {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--background);
+    }
+
+    .login-top-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+      padding: var(--space-lg) var(--space-xl);
+    }
+
+    .login-top-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+    }
+
+    .login-top-band .kicker {
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--nav-brass-ink);
+      margin-bottom: var(--space-xs);
+    }
+
+    .login-top-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      margin: 0;
+      color: var(--on-primary);
+    }
+
+    .login-dev-credit {
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted-on-navy);
+    }
+
+    .login-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xl) var(--space-md);
+    }
+
+    .login-panel {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-container-low);
+      border-top: 3px solid var(--outline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-left: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+    }
+
+    .login-panel-header {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .login-panel-header h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      margin: var(--space-xs) 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .login-panel-header p {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+    }
+
+    .login-footer {
+      border-top: var(--hairline);
+      padding: var(--space-md) var(--space-xl);
+      text-align: center;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Sticky Application Header (User explicitly requested sticky) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+    }
+
+    .app-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
+    .brand-kicker {
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--nav-brass-ink);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+      line-height: 1.15;
+      color: var(--on-primary);
+      margin: 0;
+    }
+
+    .header-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .developer-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      border-right: 1px solid var(--brass-border-on-navy);
+      padding-right: var(--space-md);
+    }
+
+    .developer-label {
+      font-size: 0.6875rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--nav-brass-ink);
+    }
+
+    .developer-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-primary);
+    }
+
+    /* Tab Navigation Bar */
+    .tab-bar-wrap {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+    }
+
+    .tab-bar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+      display: flex;
+      gap: var(--space-xs);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: var(--space-md) var(--space-md);
+      min-height: 48px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      white-space: nowrap;
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--outline);
+      background: var(--surface-container-low);
+    }
+
+    .tab-num {
+      font-family: var(--font-label);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    /* Main Content Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .page-grid * { min-width: 0; }
+
+    .tab-panel {
+      display: grid;
+      gap: var(--space-lg);
+      animation: panelFade var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headers (Charter Treatment #5) */
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface);
+    }
+
+    .section-subtitle {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    /* Cards & Grids */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-layout-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-left: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .figure-card.is-active-scenario {
+      border-top: 3px solid var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .figure-delta {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+
+    .figure-delta.is-positive { color: var(--positive); }
+    .figure-delta.is-error { color: var(--error); }
+
+    /* Stamp Tags */
+    .stamp-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.1875rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      background: transparent;
+    }
+
+    .stamp-tag.is-navy {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .stamp-tag.is-positive {
+      border-color: var(--positive);
+      background: var(--positive-surface);
+      color: var(--positive);
+    }
+
+    .stamp-tag.is-error {
+      border-color: var(--error);
+      background: var(--error-surface);
+      color: var(--error);
+    }
+
+    .stamp-tag.is-warning {
+      border-color: var(--warning);
+      background: var(--warning-surface);
+      color: var(--warning);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.625rem 1.125rem;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+    }
+
+    .btn-cream {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-cream:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-logout {
+      background: transparent;
+      color: var(--on-primary);
+      border: 1px solid var(--outline);
+      min-height: 44px;
+      padding: 0.5rem 0.875rem;
+    }
+
+    .btn-logout:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    /* Form Controls */
+    .form-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .text-input,
+    .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.625rem 0.875rem;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .select-input {
+      padding-right: 2.25rem;
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+
+    .text-input.has-error {
+      border-color: var(--error);
+      background: var(--error-surface);
+    }
+
+    .input-with-suffix {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-suffix .text-input {
+      padding-right: 3.25rem;
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .text-input {
+      padding-right: 5rem;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 0.375rem;
+      min-height: 36px;
+      padding: 0.25rem 0.5rem;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 115px;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Callouts & Alerts */
+    .callout {
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--outline);
+      background: var(--surface-container);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .callout.is-positive {
+      background: var(--positive-surface);
+      border-left-color: var(--positive);
+    }
+
+    .callout.is-error {
+      background: var(--error-surface);
+      border-left-color: var(--error);
+    }
+
+    .callout.is-warning {
+      background: var(--warning-surface);
+      border-left-color: var(--warning);
+    }
+
+    .callout-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .callout.is-error .callout-title { color: var(--error); }
+    .callout.is-positive .callout-title { color: var(--positive); }
+    .callout.is-warning .callout-title { color: var(--warning); }
+
+    /* Proportion Meter (Pasal 150) */
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+      border: var(--hairline);
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--positive);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .meter-fill.is-fail {
+      background: var(--error);
+    }
+
+    .meter-threshold {
+      position: absolute;
+      left: 75%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--primary);
+    }
+
+    /* Tables (Charter natural habitat) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 0.75rem var(--space-md);
+      border-bottom: 1.5px solid var(--outline);
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num,
+    tfoot td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    tbody td {
+      padding: 0.6875rem var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+    }
+
+    tbody tr:hover {
+      background: var(--surface-container);
+    }
+
+    tbody tr.is-highlight-row {
+      background: var(--primary-container);
+      font-weight: 600;
+    }
+
+    tfoot td {
+      padding: 0.75rem var(--space-md);
+      border-top: var(--brass-rule);
+      background: var(--surface-container);
+      font-weight: 600;
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      height: 340px;
+    }
+
+    /* Verdict Banner for Uji Kecukupan */
+    .verdict-panel {
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      border-top: 3px solid var(--positive);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-left: var(--hairline);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .verdict-panel.is-deficit {
+      border-top-color: var(--error);
+    }
+
+    .verdict-headline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .verdict-status-word {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--positive);
+    }
+
+    .verdict-panel.is-deficit .verdict-status-word {
+      color: var(--error);
+    }
+
+    /* Legal Reference Cards */
+    .pasal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .pasal-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-left: var(--hairline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .pasal-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .pasal-card p,
+    .pasal-card li {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    .pasal-card ul {
+      margin: var(--space-xs) 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .app-footer {
+      max-width: 1240px;
+      margin: var(--space-lg) auto 0;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      border-top: var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 900px) {
+      .split-layout,
+      .split-layout-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .app-header-inner {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .developer-badge {
+        align-items: flex-start;
+        border-right: none;
+        padding-right: 0;
+      }
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+      .chart-box {
+        min-height: 280px;
+        height: 290px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN AKSES LOGIN (GERBANG AWAL) -->
+  <section id="login-gate" class="login-screen" aria-label="Gerbang Masuk Aplikasi">
+    <div class="login-top-band">
+      <div class="login-top-inner">
+        <div>
+          <div class="kicker">Instrumen Kepatuhan &amp; Simulasi Ketenagakerjaan</div>
+          <h1>Kalkulator Dana Cadangan Pesangon — UU No. 27 Tahun 2026</h1>
+        </div>
+        <div class="login-dev-credit">Pengembang: Iman N Bajuasijadji</div>
+      </div>
+    </div>
+
+    <main class="login-main">
+      <div class="login-panel">
+        <div class="login-panel-header">
+          <span class="stamp-tag">Gerbang Akses Terbatas</span>
+          <h2>Masuk ke Ruang Simulasi</h2>
+          <p>Masukkan kredensial otorisasi untuk mengakses kalkulator tarif iuran, proyeksi saldo 5 tahun, dan uji kecukupan klaim PHK.</p>
+        </div>
+
+        <form id="login-form" class="form-stack" onsubmit="handleLoginSubmit(event)" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="login-username">Username</label>
+            <input
+              type="text"
+              id="login-username"
+              class="text-input"
+              autocomplete="username"
+              placeholder="Masukkan username"
+              required
+            >
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="login-password">Kata Sandi</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="login-password"
+                class="text-input"
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi"
+                required
+              >
+              <button type="button" id="btn-toggle-pass" class="toggle-pass-btn" onclick="togglePasswordVisibility()">
+                Tampilkan
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="callout is-error is-hidden" role="alert">
+            <div class="callout-title">Akses Ditolak</div>
+            <p id="login-error-text" class="field-hint">Username atau kata sandi tidak sesuai.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="lock-open" aria-hidden="true"></i>
+            <span>Masuk ke Aplikasi</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <footer class="login-footer">
+      Kalkulator Dana Cadangan Pesangon — Acuan Normatif UU No. 27 Tahun 2026 (Bab XVI Pasal 253, Pasal 150, Pasal 232, Pasal 234, Pasal 250) · Dikembangkan oleh Iman N Bajuasijadji
+    </footer>
+  </section>
+
+  <!-- SHELL APLIKASI UTAMA -->
+  <div id="app-shell" class="is-hidden">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand-block">
+          <div class="brand-kicker">UU No. 27 Tahun 2026 · Bab XVI Pasal 253</div>
+          <h1 class="brand-title">Kalkulator Dana Cadangan Pesangon — UU No. 27 Tahun 2026</h1>
+        </div>
+        <div class="header-meta-actions">
+          <div class="developer-badge">
+            <span class="developer-label">Developer Aplikasi</span>
+            <span class="developer-name">Iman N Bajuasijadji</span>
+          </div>
+          <button type="button" class="btn btn-logout" onclick="handleLogout()">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-bar-wrap">
+        <nav class="tab-bar" role="tablist" aria-label="Navigasi Modul Kalkulator">
+          <button type="button" role="tab" class="tab-btn" id="tab-btn-dashboard" aria-selected="true" aria-controls="panel-dashboard" onclick="switchTab('dashboard')">
+            <span class="tab-num">01</span> Dashboard &amp; Ringkasan
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tab-btn-parameters" aria-selected="false" aria-controls="panel-parameters" onclick="switchTab('parameters')">
+            <span class="tab-num">02</span> Asumsi &amp; Parameter
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tab-btn-projections" aria-selected="false" aria-controls="panel-projections" onclick="switchTab('projections')">
+            <span class="tab-num">03</span> Proyeksi 12 Bln &amp; 5 Thn
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tab-btn-adequacy" aria-selected="false" aria-controls="panel-adequacy" onclick="switchTab('adequacy')">
+            <span class="tab-num">04</span> Uji Kecukupan &amp; Klaim PHK
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tab-btn-legal" aria-selected="false" aria-controls="panel-legal" onclick="switchTab('legal')">
+            <span class="tab-num">05</span> Dasar Hukum &amp; Teknis
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-grid">
+
+      <!-- TAB 1: DASHBOARD & RINGKASAN EKSEKUTIF -->
+      <section id="panel-dashboard" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-dashboard">
+        <div class="section-head">
+          <div>
+            <div class="label-voice">Ikhtisar Eksekutif &amp; Komparasi Tarif</div>
+            <h2>Dashboard &amp; Ringkasan Eksekutif Dana Cadangan Pesangon</h2>
+            <p class="section-subtitle">Ringkasan posisi kewajiban dasar upah pekerja PKWTT yang belum mengikuti program pensiun serta perbandingan akumulasi saldo pada 3 skenario tarif iuran bulanan.</p>
+          </div>
+          <div class="btn-group">
+            <span id="dash-pasal150-badge" class="stamp-tag is-positive">Pasal 150: Upah Pokok Patuh (&ge;75%)</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('parameters')">Ubah Parameter</button>
+          </div>
+        </div>
+
+        <!-- Baris KPI Utama -->
+        <div class="card-grid-4">
+          <div class="figure-card">
+            <div class="label-voice">Pekerja PKWTT Tercakup</div>
+            <div id="kpi-workers" class="figure-value">50 Orang</div>
+            <div class="figure-delta">Belum ikut program pensiun</div>
+          </div>
+          <div class="figure-card">
+            <div class="label-voice">Dasar Upah Pasal 234 / Bulan</div>
+            <div id="kpi-total-wage" class="figure-value">Rp 375.000.000</div>
+            <div id="kpi-avg-wage" class="figure-delta">Rata-rata Rp 7.500.000 / pekerja</div>
+          </div>
+          <div class="figure-card">
+            <div class="label-voice">Iuran Bulanan (Tarif Aktif)</div>
+            <div id="kpi-monthly-contrib" class="figure-value">Rp 7.500.000</div>
+            <div id="kpi-contrib-rate" class="figure-delta">Tarif 2,0% (Ilustrasi menunggu PP)</div>
+          </div>
+          <div class="figure-card">
+            <div class="label-voice">Proyeksi Saldo Tahun ke-5</div>
+            <div id="kpi-year5-balance" class="figure-value">Rp 515.172.000</div>
+            <div id="kpi-year5-yield" class="figure-delta is-positive">Termasuk imbal hasil 5,5% p.a.</div>
+          </div>
+        </div>
+
+        <!-- Perbandingan 3 Skenario Tarif Iuran -->
+        <div class="section-head">
+          <div>
+            <div class="label-voice">Analisis Sensitivitas Bab XVI Pasal 253</div>
+            <h2>Perbandingan 3 Skenario Tarif Iuran</h2>
+          </div>
+          <div class="btn-group">
+            <span class="stamp-tag">Pilih skenario untuk menyelaraskan tarif aktif</span>
+          </div>
+        </div>
+
+        <div id="scenario-cards-grid" class="card-grid-3">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+
+        <!-- Grafik & Tabel Ringkas Dashboard -->
+        <div class="split-layout">
+          <div class="figure-card">
+            <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice">Komparasi 5 Tahun (Rp)</div>
+                <h3 class="serif-head" style="font-size: var(--subhead-size);">Akumulasi Saldo 3 Skenario Tarif</h3>
+              </div>
+              <span class="stamp-tag">Tahun 1 s.d. Tahun 5</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-dashboard-scenarios"></canvas>
+            </div>
+          </div>
+
+          <div class="figure-card">
+            <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice">Tabel Ikhtisar Saldo</div>
+                <h3 class="serif-head" style="font-size: var(--subhead-size);">Ringkasan Komparasi 3 Skenario</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Skenario Tarif</th>
+                    <th class="num">Iuran / Bln</th>
+                    <th class="num">Saldo Bln 12</th>
+                    <th class="num">Saldo Thn 3</th>
+                    <th class="num">Saldo Thn 5</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-scenario-table-body">
+                  <!-- Diisi dinamis oleh JS -->
+                </tbody>
+              </table>
+            </div>
+            <div class="callout" style="margin-top: var(--space-md);">
+              <div class="callout-title">Catatan Kebijakan Tarif (Pasal 253)</div>
+              <p class="field-hint">Besaran tarif iuran definitif Dana Cadangan Pesangon akan ditetapkan melalui Peraturan Pemerintah (PP). Angka <strong>2,0%</strong> digunakan sebagai acuan default ilustrasi untuk simulasi perencanaan kas perusahaan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ASUMSI & PARAMETER PERUSAHAAN -->
+      <section id="panel-parameters" class="tab-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-parameters">
+        <div class="section-head">
+          <div>
+            <div class="label-voice">Konfigurasi Input &amp; Validasi Pasal 150</div>
+            <h2>Asumsi &amp; Parameter Perusahaan</h2>
+            <p class="section-subtitle">Sesuaikan jumlah pekerja tetap (PKWTT), komponen upah bulanan, tarif iuran ilustrasi, dan estimasi imbal hasil pengelolaan dana cadangan.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-cream btn-sm" onclick="applyCompanyPreset('umkm')">Preset Menengah (25 Org)</button>
+            <button type="button" class="btn btn-cream btn-sm" onclick="applyCompanyPreset('default')">Preset Standar (50 Org)</button>
+            <button type="button" class="btn btn-cream btn-sm" onclick="applyCompanyPreset('korporasi')">Preset Padat Karya (200 Org)</button>
+            <button type="button" id="btn-reset-params" class="btn btn-secondary btn-sm" onclick="handleResetParams(this)">Reset Default</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <!-- Kolom Input Parameter -->
+          <div class="figure-card form-stack">
+            <div class="label-voice">Data Kepesertaan &amp; Struktur Upah</div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-workers">
+                <span>Jumlah Pekerja Tetap (PKWTT) Belum Ikut Program Pensiun</span>
+                <span class="label-voice">Pasal 253</span>
+              </label>
+              <div class="input-with-suffix">
+                <input type="number" id="input-workers" class="text-input" min="1" max="100000" step="1" value="50" oninput="onParamChange()">
+                <span class="input-suffix">Orang</span>
+              </div>
+              <p class="field-hint">Hanya mencakup pekerja berstatus PKWTT yang belum menjadi peserta program dana pensiun.</p>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="input-base-salary">
+                  <span>Rata-rata Upah Pokok / Bln</span>
+                </label>
+                <div class="input-with-suffix">
+                  <input type="number" id="input-base-salary" class="text-input" min="0" step="100000" value="6000000" oninput="onParamChange()">
+                  <span class="input-suffix">Rp</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-fixed-allowance">
+                  <span>Rata-rata Tunjangan Tetap / Bln</span>
+                </label>
+                <div class="input-with-suffix">
+                  <input type="number" id="input-fixed-allowance" class="text-input" min="0" step="100000" value="1500000" oninput="onParamChange()">
+                  <span class="input-suffix">Rp</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group" style="padding-top: var(--space-sm); border-top: var(--hairline);">
+              <label class="field-label" for="slider-contrib-rate">
+                <span>Persentase Iuran Bulanan (Default 2,0% Menunggu PP)</span>
+                <span class="label-voice">Bab XVI Pasal 253</span>
+              </label>
+              <div class="slider-pair">
+                <input type="range" id="slider-contrib-rate" min="0.5" max="10" step="0.1" value="2.0" oninput="syncRateFromSlider(this.value)">
+                <div class="input-with-suffix">
+                  <input type="number" id="input-contrib-rate" class="text-input" min="0.5" max="10" step="0.1" value="2.0" oninput="syncRateFromInput(this.value)">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <p class="field-hint">Tarif iuran terhadap total dasar upah bulanan (Upah Pokok + Tunjangan Tetap). Default ilustrasi: 2,0%.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="slider-annual-yield">
+                <span>Estimasi Imbal Hasil Bersih Pengelolaan / Tahun</span>
+                <span class="label-voice">Net Yield p.a.</span>
+              </label>
+              <div class="slider-pair">
+                <input type="range" id="slider-annual-yield" min="0" max="15" step="0.1" value="5.5" oninput="syncYieldFromSlider(this.value)">
+                <div class="input-with-suffix">
+                  <input type="number" id="input-annual-yield" class="text-input" min="0" max="15" step="0.1" value="5.5" oninput="syncYieldFromInput(this.value)">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <p class="field-hint">Imbal hasil investasi bersih per tahun setelah biaya pengelolaan dan pajak.</p>
+            </div>
+          </div>
+
+          <!-- Kolom Validasi Pasal 150 & Ringkasan Dasar Upah -->
+          <div class="form-stack">
+            <div class="figure-card form-stack">
+              <div class="toolbar-row">
+                <div>
+                  <div class="label-voice">Uji Kepatuhan Struktur Upah</div>
+                  <h3 class="serif-head" style="font-size: var(--subhead-size);">Validasi Proporsi Upah Pokok (Pasal 150)</h3>
+                </div>
+                <span id="param-pasal150-tag" class="stamp-tag is-positive">PATUH (&ge; 75%)</span>
+              </div>
+
+              <div>
+                <div class="toolbar-row" style="margin-bottom: var(--space-xs);">
+                  <span class="field-hint">Proporsi Upah Pokok saat ini:</span>
+                  <strong id="param-prop-pct" class="tabular-num">80,00%</strong>
+                </div>
+                <div class="meter-track" aria-label="Meter Proporsi Upah Pokok">
+                  <div id="param-prop-fill" class="meter-fill" style="width: 80%;"></div>
+                  <div class="meter-threshold" title="Batas Minimal 75% (Pasal 150)"></div>
+                </div>
+                <div class="toolbar-row" style="margin-top: var(--space-xs);">
+                  <span class="field-hint">0%</span>
+                  <span class="field-hint"><strong>Batas Minimal Pasal 150: 75%</strong></span>
+                  <span class="field-hint">100%</span>
+                </div>
+              </div>
+
+              <div id="param-pasal150-callout" class="callout is-positive">
+                <div id="param-pasal150-title" class="callout-title">Memenuhi Ketentuan Pasal 150 UU No. 27 Tahun 2026</div>
+                <p id="param-pasal150-desc" class="field-hint">Proporsi upah pokok sebesar 80,00% telah melampaui batas minimal 75% dari jumlah upah pokok dan tunjangan tetap.</p>
+                <div id="param-fix-wrap" class="is-hidden" style="margin-top: var(--space-xs);">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="fixBaseSalaryTo75()">
+                    Sesuaikan Upah Pokok ke Minimal 75%
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="figure-card form-stack">
+              <div class="label-voice">Output Dasar Perhitungan (Pasal 234 &amp; Pasal 253)</div>
+              <div class="table-wrap">
+                <table>
+                  <tbody>
+                    <tr>
+                      <td>Dasar Upah / Pekerja / Bulan (Pasal 234)</td>
+                      <td id="param-out-wage-per-worker" class="num tabular-num">Rp 7.500.000</td>
+                    </tr>
+                    <tr>
+                      <td>Total Dasar Upah Seluruh PKWTT / Bulan</td>
+                      <td id="param-out-total-payroll" class="num tabular-num">Rp 375.000.000</td>
+                    </tr>
+                    <tr>
+                      <td>Total Dasar Upah Tahunan (12 Bulan)</td>
+                      <td id="param-out-annual-payroll" class="num tabular-num">Rp 4.500.000.000</td>
+                    </tr>
+                    <tr class="is-highlight-row">
+                      <td>Iuran Dana Cadangan / Bulan</td>
+                      <td id="param-out-monthly-contrib" class="num tabular-num">Rp 7.500.000</td>
+                    </tr>
+                    <tr>
+                      <td>Iuran Pokok Tahunan (Sebelum Imbal Hasil)</td>
+                      <td id="param-out-annual-contrib" class="num tabular-num">Rp 90.000.000</td>
+                    </tr>
+                    <tr>
+                      <td>Tingkat Imbal Hasil Efektif Bulanan</td>
+                      <td id="param-out-monthly-yield-rate" class="num tabular-num">0,4472%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROYEKSI AKUMULASI BULANAN (12 BULAN) & PROYEKSI 5 TAHUN -->
+      <section id="panel-projections" class="tab-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-projections">
+        <div class="section-head">
+          <div>
+            <div class="label-voice">Simulasi Pertumbuhan Dana</div>
+            <h2>Proyeksi Akumulasi Bulanan (12 Bulan) &amp; Proyeksi 5 Tahun</h2>
+            <p class="section-subtitle">Proyeksi arus kas setoran iuran bulanan dan akumulasi imbal hasil bersih menggunakan tarif aktif dan tingkat imbal hasil yang dikonfigurasi.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportProjectionCsv()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>Unduh Proyeksi CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Horizon -->
+        <div class="card-grid-3">
+          <div class="figure-card">
+            <div class="label-voice">Saldo Akhir Bulan ke-12</div>
+            <div id="proj-kpi-m12" class="figure-value">Rp 92.264.000</div>
+            <div id="proj-kpi-m12-sub" class="figure-delta is-positive">Pokok Rp 90 jt + Imbal hasil Rp 2,26 jt</div>
+          </div>
+          <div class="figure-card">
+            <div class="label-voice">Saldo Akhir Tahun ke-3</div>
+            <div id="proj-kpi-y3" class="figure-value">Rp 292.180.000</div>
+            <div id="proj-kpi-y3-sub" class="figure-delta is-positive">Akumulasi 36 bulan iuran &amp; hasil</div>
+          </div>
+          <div class="figure-card">
+            <div class="label-voice">Saldo Akhir Tahun ke-5</div>
+            <div id="proj-kpi-y5" class="figure-value">Rp 515.172.000</div>
+            <div id="proj-kpi-y5-sub" class="figure-delta is-positive">Kontribusi imbal hasil terhadap saldo</div>
+          </div>
+        </div>
+
+        <!-- Dua Grafik Berdampingan -->
+        <div class="split-layout-equal">
+          <div class="figure-card">
+            <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice">Horizon Jangka Pendek (12 Bulan)</div>
+                <h3 class="serif-head" style="font-size: var(--subhead-size);">Akumulasi Saldo &amp; Komposisi Pokok vs Imbal Hasil</h3>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-proj-12m"></canvas>
+            </div>
+          </div>
+
+          <div class="figure-card">
+            <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice">Horizon Jangka Menengah (5 Tahun)</div>
+                <h3 class="serif-head" style="font-size: var(--subhead-size);">Pertumbuhan Saldo Tahunan (Tahun 1–5)</h3>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-proj-5y"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel 12 Bulan & Tabel 5 Tahun -->
+        <div class="split-layout">
+          <div class="figure-card">
+            <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice">Jadwal Rinci Tahun Pertama</div>
+                <h3 class="serif-head" style="font-size: var(--subhead-size);">Tabel Akumulasi Bulanan (Bulan 1–12)</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bulan</th>
+                    <th class="num">Saldo Awal</th>
+                    <th class="num">Iuran Bulanan</th>
+                    <th class="num">Imbal Hasil</th>
+                    <th class="num">Saldo Akhir</th>
+                  </tr>
+                </thead>
+                <tbody id="table-12m-body">
+                  <!-- Diisi JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="figure-card">
+            <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+              <div>
+                <div class="label-voice">Jadwal Rinci Multi-Tahun</div>
+                <h3 class="serif-head" style="font-size: var(--subhead-size);">Tabel Proyeksi 5 Tahun (Tahun 1–5)</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Periode</th>
+                    <th class="num">Saldo Awal</th>
+                    <th class="num">Total Iuran</th>
+                    <th class="num">Imbal Hasil</th>
+                    <th class="num">Saldo Akhir</th>
+                  </tr>
+                </thead>
+                <tbody id="table-5y-body">
+                  <!-- Diisi JS -->
+                </tbody>
+              </table>
+            </div>
+            <div class="callout" style="margin-top: var(--space-md);">
+              <div class="callout-title">Konvensi Waktu Arus Kas</div>
+              <p class="field-hint">Iuran diasumsikan disetorkan pada akhir setiap bulan; imbal hasil bulanan dihitung atas saldo awal bulan dengan tingkat efektif bulanan <code>(1 + r_tahunan)^(1/12) - 1</code>. Saldo Bulan ke-12 identik dengan Saldo Akhir Tahun ke-1.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: UJI KECUKUPAN & SIMULASI KLAIM PHK -->
+      <section id="panel-adequacy" class="tab-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-adequacy">
+        <div class="section-head">
+          <div>
+            <div class="label-voice">Uji Ketahanan Dana Cadangan (Stress Test)</div>
+            <h2>Uji Kecukupan &amp; Simulasi Klaim PHK (Pasal 232, 234 &amp; 250)</h2>
+            <p class="section-subtitle">Hitung estimasi hak Uang Pesangon (UP) dan Uang Penghargaan Masa Kerja (UPMK) sesuai masa kerja, dasar upah Pasal 234, dan pengali alasan PHK, lalu uji status SURPLUS atau DEFISIT terhadap saldo dana cadangan.</p>
+          </div>
+        </div>
+
+        <!-- Verdict Utama (Lead with the Answer) -->
+        <div id="adequacy-verdict-panel" class="verdict-panel">
+          <div class="verdict-headline">
+            <div>
+              <div class="label-voice">Hasil Uji Kecukupan Dana Cadangan</div>
+              <div id="verdict-status-word" class="verdict-status-word">SURPLUS</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="label-voice">Selisih Saldo vs Kewajiban Klaim</div>
+              <div id="verdict-diff-amount" class="figure-value" style="margin: 0;">+ Rp 42.264.000</div>
+            </div>
+          </div>
+
+          <div class="card-grid-4">
+            <div>
+              <div class="label-voice">Saldo Dana Cadangan Acuan</div>
+              <div id="verdict-fund-balance" class="figure-value" style="font-size: 1.25rem;">Rp 92.264.000</div>
+              <div id="verdict-fund-source" class="field-hint">Proyeksi Akhir Tahun ke-1</div>
+            </div>
+            <div>
+              <div class="label-voice">Total Kewajiban Klaim PHK</div>
+              <div id="verdict-total-claim" class="figure-value" style="font-size: 1.25rem;">Rp 50.000.000</div>
+              <div id="verdict-claim-meta" class="field-hint">1 pekerja ter-PHK</div>
+            </div>
+            <div>
+              <div class="label-voice">Rasio Kecukupan (Coverage)</div>
+              <div id="verdict-coverage-ratio" class="figure-value" style="font-size: 1.25rem;">184,5%</div>
+              <div class="field-hint">Target minimal kecukupan: 100,0%</div>
+            </div>
+            <div>
+              <div class="label-voice">Kebutuhan Top-Up Kas</div>
+              <div id="verdict-topup-need" class="figure-value" style="font-size: 1.25rem;">Rp 0</div>
+              <div id="verdict-topup-note" class="field-hint">Dana cadangan mencukupi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <!-- Input Simulasi Klaim PHK -->
+          <div class="figure-card form-stack">
+            <div class="label-voice">Parameter Simulasi Klaim PHK</div>
+
+            <div class="field-group">
+              <label class="field-label" for="claim-fund-horizon">Acuan Saldo Dana Cadangan untuk Diuji</label>
+              <select id="claim-fund-horizon" class="select-input" onchange="onClaimParamChange()">
+                <option value="m6">Proyeksi Saldo Bulan ke-6</option>
+                <option value="y1" selected>Proyeksi Saldo Tahun ke-1 (Bulan 12)</option>
+                <option value="y2">Proyeksi Saldo Tahun ke-2</option>
+                <option value="y3">Proyeksi Saldo Tahun ke-3</option>
+                <option value="y5">Proyeksi Saldo Tahun ke-5</option>
+                <option value="custom">Input Saldo Dana Aktual Saat Ini (Manual)</option>
+              </select>
+            </div>
+
+            <div id="claim-custom-balance-wrap" class="field-group is-hidden">
+              <label class="field-label" for="claim-custom-balance">Saldo Dana Cadangan Aktual (Rp)</label>
+              <div class="input-with-suffix">
+                <input type="number" id="claim-custom-balance" class="text-input" min="0" step="1000000" value="100000000" oninput="onClaimParamChange()">
+                <span class="input-suffix">Rp</span>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="claim-tenure-bracket">Masa Kerja (Pasal 232)</label>
+                <select id="claim-tenure-bracket" class="select-input" onchange="onClaimParamChange()">
+                  <option value="0">&lt; 1 tahun (UP: 1 bln | UPMK: 0 bln)</option>
+                  <option value="1">1 s.d. &lt; 2 tahun (UP: 2 bln | UPMK: 0 bln)</option>
+                  <option value="2">2 s.d. &lt; 3 tahun (UP: 3 bln | UPMK: 0 bln)</option>
+                  <option value="3">3 s.d. &lt; 4 tahun (UP: 4 bln | UPMK: 2 bln)</option>
+                  <option value="4">4 s.d. &lt; 5 tahun (UP: 5 bln | UPMK: 2 bln)</option>
+                  <option value="5" selected>5 s.d. &lt; 6 tahun (UP: 6 bln | UPMK: 2 bln)</option>
+                  <option value="6">6 s.d. &lt; 7 tahun (UP: 7 bln | UPMK: 3 bln)</option>
+                  <option value="7">7 s.d. &lt; 8 tahun (UP: 8 bln | UPMK: 3 bln)</option>
+                  <option value="8">8 s.d. &lt; 9 tahun (UP: 9 bln | UPMK: 3 bln)</option>
+                  <option value="9">9 s.d. &lt; 12 tahun (UP: 9 bln | UPMK: 4 bln)</option>
+                  <option value="10">12 s.d. &lt; 15 tahun (UP: 9 bln | UPMK: 5 bln)</option>
+                  <option value="11">15 s.d. &lt; 18 tahun (UP: 9 bln | UPMK: 6 bln)</option>
+                  <option value="12">18 s.d. &lt; 21 tahun (UP: 9 bln | UPMK: 7 bln)</option>
+                  <option value="13">21 s.d. &lt; 24 tahun (UP: 9 bln | UPMK: 8 bln)</option>
+                  <option value="14">&ge; 24 tahun (UP: 9 bln | UPMK: 10 bln)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="claim-workers-count">Jumlah Pekerja Ter-PHK</label>
+                <div class="input-with-suffix">
+                  <input type="number" id="claim-workers-count" class="text-input" min="1" max="100000" step="1" value="2" oninput="onClaimParamChange()">
+                  <span class="input-suffix">Orang</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="claim-reason-preset">Alasan PHK / Preset Pengali</label>
+              <select id="claim-reason-preset" class="select-input" onchange="applyClaimPreset(this.value)">
+                <option value="normal" selected>Standar / Efisiensi Normal (UP 1,0x | UPMK 1,0x)</option>
+                <option value="loss">Efisiensi Mencegah Kerugian (UP 0,5x | UPMK 1,0x)</option>
+                <option value="reorg">Penggabungan / Peleburan / Perubahan Status (UP 1,0x | UPMK 1,0x)</option>
+                <option value="pension">Mencapai Usia Pensiun (UP 1,75x | UPMK 1,0x)</option>
+                <option value="deceased">Pekerja Meninggal Dunia (UP 2,0x | UPMK 1,0x)</option>
+                <option value="custom">Kustom (Atur Pengali Sendiri)</option>
+              </select>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="claim-mult-up">Pengali Uang Pesangon (UP)</label>
+                <div class="input-with-suffix">
+                  <input type="number" id="claim-mult-up" class="text-input" min="0" max="5" step="0.05" value="1.0" oninput="onCustomMultiplierInput()">
+                  <span class="input-suffix">x</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="claim-mult-upmk">Pengali UPMK</label>
+                <div class="input-with-suffix">
+                  <input type="number" id="claim-mult-upmk" class="text-input" min="0" max="5" step="0.05" value="1.0" oninput="onCustomMultiplierInput()">
+                  <span class="input-suffix">x</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="claim-wage-override">Dasar Upah Klaim (Pasal 234)</label>
+                <div class="input-with-suffix">
+                  <input type="number" id="claim-wage-override" class="text-input" min="0" step="100000" value="7500000" oninput="onClaimWageInput()">
+                  <span class="input-suffix">Rp</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="claim-pasal250-extra">Tambahan / UPH Pasal 250 / Org</label>
+                <div class="input-with-suffix">
+                  <input type="number" id="claim-pasal250-extra" class="text-input" min="0" step="100000" value="0" oninput="onClaimParamChange()">
+                  <span class="input-suffix">Rp</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <button type="button" class="btn btn-cream btn-sm" onclick="syncClaimWageToCompany()">
+                Samakan Upah dengan Tab 2
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addCohortToBatch()">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>Tambah ke Simulasi Gabungan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rincian Perhitungan & Grafik Kecukupan -->
+          <div class="form-stack">
+            <div class="figure-card">
+              <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+                <div>
+                  <div class="label-voice">Rincian Hak Pekerja</div>
+                  <h3 class="serif-head" style="font-size: var(--subhead-size);">Komponen Perhitungan Klaim (Pasal 232 &amp; 234)</h3>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <tbody>
+                    <tr>
+                      <td>Dasar Upah Bulanan (Pasal 234)</td>
+                      <td id="claim-out-wage" class="num tabular-num">Rp 7.500.000</td>
+                    </tr>
+                    <tr>
+                      <td>Hak Uang Pesangon (UP) / Orang (<span id="claim-out-up-months">6</span> bln &times; <span id="claim-out-up-mult">1,0</span>x)</td>
+                      <td id="claim-out-up-per-person" class="num tabular-num">Rp 45.000.000</td>
+                    </tr>
+                    <tr>
+                      <td>Hak UPMK / Orang (<span id="claim-out-upmk-months">2</span> bln &times; <span id="claim-out-upmk-mult">1,0</span>x)</td>
+                      <td id="claim-out-upmk-per-person" class="num tabular-num">Rp 15.000.000</td>
+                    </tr>
+                    <tr>
+                      <td>Komponen Tambahan / UPH (Pasal 250) / Orang</td>
+                      <td id="claim-out-p250-per-person" class="num tabular-num">Rp 0</td>
+                    </tr>
+                    <tr class="is-highlight-row">
+                      <td>Total Hak per Pekerja Ter-PHK</td>
+                      <td id="claim-out-total-per-person" class="num tabular-num">Rp 60.000.000</td>
+                    </tr>
+                    <tr>
+                      <td>Total Klaim Kelompok Ini (<span id="claim-out-count">2</span> pekerja)</td>
+                      <td id="claim-out-cohort-total" class="num tabular-num">Rp 120.000.000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="figure-card">
+              <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+                <div>
+                  <div class="label-voice">Visualisasi Uji Kecukupan</div>
+                  <h3 class="serif-head" style="font-size: var(--subhead-size);">Saldo Dana Cadangan vs Kewajiban Klaim PHK</h3>
+                </div>
+              </div>
+              <div class="chart-box" style="min-height: 260px; height: 270px;">
+                <canvas id="chart-adequacy"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daftar Simulasi Gabungan (Multi-Cohort Batch) -->
+        <div class="figure-card">
+          <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+            <div>
+              <div class="label-voice">Simulasi PHK Multi-Kelompok Masa Kerja</div>
+              <h3 class="serif-head" style="font-size: var(--subhead-size);">Daftar Kelompok Uji Gabungan (Opsional)</h3>
+              <p class="field-hint">Jika Anda menambahkan kelompok ke daftar ini, Uji Kecukupan di atas akan menguji akumulasi seluruh kelompok secara bersamaan. Kosongkan daftar untuk menguji 1 kelompok aktif saja.</p>
+            </div>
+            <button type="button" id="btn-clear-batch" class="btn btn-secondary btn-sm" onclick="clearBatchCohorts()">
+              Kosongkan Daftar Gabungan
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kelompok Masa Kerja</th>
+                  <th class="num">Jml Pekerja</th>
+                  <th class="num">Dasar Upah</th>
+                  <th class="num">UP + UPMK + P.250 / Org</th>
+                  <th class="num">Subtotal Klaim</th>
+                  <th class="num">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="batch-cohort-body">
+                <!-- Diisi JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DASAR HUKUM & PENJELASAN TEKNIS UU NO. 27 TAHUN 2026 -->
+      <section id="panel-legal" class="tab-panel is-hidden" role="tabpanel" aria-labelledby="tab-btn-legal">
+        <div class="section-head">
+          <div>
+            <div class="label-voice">Referensi Normatif &amp; Kepatuhan Korporasi</div>
+            <h2>Dasar Hukum &amp; Penjelasan Teknis UU No. 27 Tahun 2026</h2>
+            <p class="section-subtitle">Kerangka pasal kunci dalam Undang-Undang Nomor 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan yang menjadi landasan kalkulasi Dana Cadangan Pesangon, tanpa melibatkan metode akuntansi eksternal di luar ketentuan undang-undang ini.</p>
+          </div>
+        </div>
+
+        <div class="pasal-grid">
+          <article class="pasal-card">
+            <span class="stamp-tag is-navy">Bab XVI Pasal 253</span>
+            <h3>Kewajiban Pembentukan Dana Cadangan Pesangon</h3>
+            <p>Mengatur kewajiban pemberi kerja membentuk dan menyisihkan Dana Cadangan Pesangon secara berkala bagi pekerja tetap (<strong>PKWTT</strong>) yang belum diikutsertakan dalam program pensiun.</p>
+            <ul>
+              <li>Tujuan utama: menjamin kepastian ketersediaan likuiditas saat terjadi Pemutusan Hubungan Kerja (PHK).</li>
+              <li>Besaran tarif iuran bulanan definitif diatur lebih lanjut melalui Peraturan Pemerintah (PP).</li>
+              <li>Kalkulator ini menetapkan <strong>2,0%</strong> per bulan sebagai tarif default ilustrasi perencanaan sebelum PP diterbitkan.</li>
+            </ul>
+          </article>
+
+          <article class="pasal-card">
+            <span class="stamp-tag">Pasal 150</span>
+            <h3>Struktur Upah &amp; Batas Minimal Upah Pokok 75%</h3>
+            <p>Mengatur komposisi upah yang terdiri atas <strong>Upah Pokok</strong> dan <strong>Tunjangan Tetap</strong>.</p>
+            <ul>
+              <li>Besarnya Upah Pokok paling sedikit <strong>75%</strong> dari jumlah Upah Pokok dan Tunjangan Tetap.</li>
+              <li>Ketentuan ini mencegah penggerusan basis upah pokok yang memengaruhi keadilan hak pekerja dan dasar perhitungan iuran.</li>
+              <li>Tab 2 melakukan validasi real-time atas rasio <code>Upah Pokok / (Upah Pokok + Tunjangan Tetap)</code> dan memberi peringatan jika di bawah 75%.</li>
+            </ul>
+          </article>
+
+          <article class="pasal-card">
+            <span class="stamp-tag">Pasal 234</span>
+            <h3>Dasar Upah Perhitungan Pesangon</h3>
+            <p>Menetapkan bahwa komponen upah yang digunakan sebagai dasar perhitungan Uang Pesangon dan Uang Penghargaan Masa Kerja adalah:</p>
+            <ul>
+              <li><strong>Upah Pokok</strong> ditambah segala macam <strong>Tunjangan Tetap</strong> yang diberikan kepada pekerja dan keluarganya.</li>
+              <li>Tunjangan tidak tetap (misalnya tunjangan kehadiran/makan berbasis kehadiran atau insentif variabel) tidak masuk dalam basis upah Pasal 234.</li>
+            </ul>
+          </article>
+
+          <article class="pasal-card">
+            <span class="stamp-tag">Pasal 232</span>
+            <h3>Skala Masa Kerja Uang Pesangon (UP) &amp; UPMK</h3>
+            <p>Menetapkan hak <strong>Uang Pesangon (UP)</strong> dan <strong>Uang Penghargaan Masa Kerja (UPMK)</strong> secara progresif berdasarkan lamanya masa kerja pekerja serta faktor <strong>pengali</strong> sesuai alasan berakhirnya hubungan kerja.</p>
+            <ul>
+              <li><strong>UP</strong>: mulai dari 1 bulan upah (&lt; 1 tahun masa kerja) hingga maksimal 9 bulan upah (&ge; 8 tahun masa kerja).</li>
+              <li><strong>UPMK</strong>: mulai diberikan pada masa kerja &ge; 3 tahun sebesar 2 bulan upah hingga 10 bulan upah untuk masa kerja &ge; 24 tahun.</li>
+              <li>Nilai klaim aktual dikalikan faktor pengali alasan PHK yang berlaku.</li>
+            </ul>
+          </article>
+
+          <article class="pasal-card">
+            <span class="stamp-tag">Pasal 250</span>
+            <h3>Pemenuhan Hak Penggantian &amp; Penyelesaian PHK</h3>
+            <p>Melengkapi kerangka penyelesaian hak pekerja yang mengalami PHK terkait komponen hak penggantian atau ketentuan penyelesaian hak normatif lainnya sesuai pengaturan peraturan perundang-undangan.</p>
+            <ul>
+              <li>Dalam simulator Tab 4, tersedia kolom <em>Tambahan / UPH Pasal 250</em> agar perusahaan dapat memodelkan tambahan kewajiban kas di luar UP dan UPMK secara langsung.</li>
+            </ul>
+          </article>
+
+          <article class="pasal-card" style="border-top-color: var(--error);">
+            <span class="stamp-tag is-error">Pasal 253 ayat (6) &amp; Pasal 295, 298, 299</span>
+            <h3>Kerangka Sanksi &amp; Risiko Kepatuhan</h3>
+            <p>UU No. 27 Tahun 2026 menegaskan mekanisme penegakan hukum terhadap ketidakpatuhan pemberi kerja:</p>
+            <ul>
+              <li><strong>Pasal 253 ayat (6)</strong>: Mengatur konsekuensi sanksi administratif bagi pemberi kerja yang tidak memenuhi kewajiban pembentukan atau penyetoran Dana Cadangan Pesangon sesuai ketentuan.</li>
+              <li><strong>Pasal 295, Pasal 298, dan Pasal 299</strong>: Merumuskan ketentuan sanksi pidana dan/atau denda serta sanksi pemberatan atas pelanggaran pemenuhan hak dasar ketenagakerjaan dan kewajiban pembayaran hak PHK pekerja.</li>
+              <li>Uji kecukupan berkala membantu manajemen menghindari kondisi <em>defisit likuiditas</em> yang berpotensi memicu keterlambatan pembayaran dan risiko sanksi.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Tabel Acuan Skala Pasal 232 -->
+        <div class="figure-card">
+          <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+            <div>
+              <div class="label-voice">Tabel Referensi Perhitungan Tab 4</div>
+              <h3 class="serif-head" style="font-size: var(--subhead-size);">Skala Masa Kerja Uang Pesangon (UP) &amp; UPMK — Pasal 232</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rentang Masa Kerja</th>
+                  <th class="num">Uang Pesangon (UP)</th>
+                  <th class="num">UPMK</th>
+                  <th class="num">Total Dasar (1,0x)</th>
+                </tr>
+              </thead>
+              <tbody id="legal-pasal232-table">
+                <!-- Diisi JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <div>
+        <strong>Kalkulator Dana Cadangan Pesangon — UU No. 27 Tahun 2026</strong> · Pengembang: Iman N Bajuasijadji
+      </div>
+      <div>
+        Seluruh angka tarif 2,0% &amp; imbal hasil merupakan parameter simulasi ilustrasi menunggu PP pelaksana Bab XVI Pasal 253.
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA KONSTANTA & TABEL ACUAN UU NO. 27 TAHUN 2026
+    // =========================================================================
+    const AUTH_USER = `danacadangan`;
+    const AUTH_PASS = `iman-dcp`;
+
+    const PASAL_232_BRACKETS = [
+      { id: 0, label: `< 1 tahun`, up: 1, upmk: 0 },
+      { id: 1, label: `1 s.d. < 2 tahun`, up: 2, upmk: 0 },
+      { id: 2, label: `2 s.d. < 3 tahun`, up: 3, upmk: 0 },
+      { id: 3, label: `3 s.d. < 4 tahun`, up: 4, upmk: 2 },
+      { id: 4, label: `4 s.d. < 5 tahun`, up: 5, upmk: 2 },
+      { id: 5, label: `5 s.d. < 6 tahun`, up: 6, upmk: 2 },
+      { id: 6, label: `6 s.d. < 7 tahun`, up: 7, upmk: 3 },
+      { id: 7, label: `7 s.d. < 8 tahun`, up: 8, upmk: 3 },
+      { id: 8, label: `8 s.d. < 9 tahun`, up: 9, upmk: 3 },
+      { id: 9, label: `9 s.d. < 12 tahun`, up: 9, upmk: 4 },
+      { id: 10, label: `12 s.d. < 15 tahun`, up: 9, upmk: 5 },
+      { id: 11, label: `15 s.d. < 18 tahun`, up: 9, upmk: 6 },
+      { id: 12, label: `18 s.d. < 21 tahun`, up: 9, upmk: 7 },
+      { id: 13, label: `21 s.d. < 24 tahun`, up: 9, upmk: 8 },
+      { id: 14, label: `>= 24 tahun`, up: 9, upmk: 10 }
+    ];
+
+    const CLAIM_PRESETS = {
+      normal: { label: `Standar / Efisiensi Normal`, upMult: 1.0, upmkMult: 1.0 },
+      loss: { label: `Efisiensi Mencegah Kerugian`, upMult: 0.5, upmkMult: 1.0 },
+      reorg: { label: `Penggabungan / Perubahan Status`, upMult: 1.0, upmkMult: 1.0 },
+      pension: { label: `Mencapai Usia Pensiun`, upMult: 1.75, upmkMult: 1.0 },
+      deceased: { label: `Pekerja Meninggal Dunia`, upMult: 2.0, upmkMult: 1.0 }
+    };
+
+    const DEFAULT_STATE = {
+      isAuthenticated: false,
+      activeTab: `dashboard`,
+      workers: 50,
+      baseSalary: 6000000,
+      fixedAllowance: 1500000,
+      contribRate: 2.0,
+      annualYield: 5.5,
+      claim: {
+        fundHorizon: `y1`,
+        customBalance: 100000000,
+        tenureId: 5,
+        workersCount: 2,
+        preset: `normal`,
+        multUp: 1.0,
+        multUpmk: 1.0,
+        wageOverride: 7500000,
+        wageLinkedToCompany: true,
+        pasal250Extra: 0
+      },
+      batchCohorts: []
+    };
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let appState = cloneState(DEFAULT_STATE);
+    let chartInstances = {
+      dashboard: null,
+      proj12m: null,
+      proj5y: null,
+      adequacy: null
+    };
+
+    // =========================================================================
+    // UTILITAS FORMAT & TOKEN WARNA
+    // =========================================================================
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      const sign = val < 0 ? `- ` : ``;
+      return sign + `Rp ` + Math.abs(val).toLocaleString(`id-ID`);
+    }
+
+    function formatPct(num, digits = 2) {
+      return (Number(num) || 0).toFixed(digits).replace(`.`, `,`) + `%`;
+    }
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    // =========================================================================
+    // PERSISTENSI STATE MELALUI GEMINI NOTEBOOK SHIM API
+    // =========================================================================
+    async function saveAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          console.warn(`Gagal menyimpan state:`, err);
+        }
+      }
+    }
+
+    async function loadAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              ...cloneState(DEFAULT_STATE),
+              ...saved,
+              claim: {
+                ...cloneState(DEFAULT_STATE.claim),
+                ...(saved.claim || {})
+              },
+              batchCohorts: Array.isArray(saved.batchCohorts) ? saved.batchCohorts : []
+            };
+          }
+        } catch (err) {
+          console.warn(`Gagal memuat state:`, err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // MESIN PERHITUNGAN KEUANGAN & PROYEKSI
+    // =========================================================================
+    function computeCompanyMetrics() {
+      const workers = Math.max(1, Math.round(appState.workers));
+      const baseSalary = Math.max(0, Number(appState.baseSalary) || 0);
+      const fixedAllowance = Math.max(0, Number(appState.fixedAllowance) || 0);
+      const wagePerWorker = baseSalary + fixedAllowance;
+      const basePropPct = wagePerWorker > 0 ? (baseSalary / wagePerWorker) * 100 : 0;
+      const isPasal150Compliant = wagePerWorker > 0 && basePropPct >= 75;
+      const totalMonthlyPayroll = workers * wagePerWorker;
+      const annualPayroll = totalMonthlyPayroll * 12;
+      const contribRate = clampNum(appState.contribRate, 0.5, 10, 2.0);
+      const annualYield = clampNum(appState.annualYield, 0, 15, 5.5);
+      const monthlyContrib = totalMonthlyPayroll * (contribRate / 100);
+      const monthlyYieldRate = Math.pow(1 + annualYield / 100, 1 / 12) - 1;
+
+      return {
+        workers,
+        baseSalary,
+        fixedAllowance,
+        wagePerWorker,
+        basePropPct,
+        isPasal150Compliant,
+        totalMonthlyPayroll,
+        annualPayroll,
+        contribRate,
+        annualYield,
+        monthlyContrib,
+        monthlyYieldRate
+      };
+    }
+
+    function simulateProjection(totalMonthlyPayroll, ratePct, annualYieldPct) {
+      const monthlyContrib = totalMonthlyPayroll * (ratePct / 100);
+      const rm = Math.pow(1 + annualYieldPct / 100, 1 / 12) - 1;
+
+      const months = [];
+      const years = [];
+      let balance = 0;
+
+      for (let y = 1; y <= 5; y++) {
+        const yearStartBalance = balance;
+        let yearContrib = 0;
+        let yearYield = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          const globalMonth = (y - 1) * 12 + m;
+          const startBal = balance;
+          const yieldAmt = startBal * rm;
+          const endBal = startBal + yieldAmt + monthlyContrib;
+
+          yearContrib += monthlyContrib;
+          yearYield += yieldAmt;
+          balance = endBal;
+
+          if (y === 1) {
+            months.push({
+              month: globalMonth,
+              startBalance: startBal,
+              contribution: monthlyContrib,
+              yieldAmt: yieldAmt,
+              endBalance: endBal,
+              cumulativeContrib: monthlyContrib * globalMonth,
+              cumulativeYield: endBal - monthlyContrib * globalMonth
+            });
+          }
+        }
+
+        years.push({
+          year: y,
+          startBalance: yearStartBalance,
+          totalContrib: yearContrib,
+          totalYield: yearYield,
+          endBalance: balance,
+          cumulativeContrib: monthlyContrib * (y * 12),
+          cumulativeYield: balance - monthlyContrib * (y * 12)
+        });
+      }
+
+      return {
+        ratePct,
+        monthlyContrib,
+        monthlyYieldRate: rm,
+        months,
+        years
+      };
+    }
+
+    function buildThreeScenarios(metrics) {
+      const activeRate = Number(metrics.contribRate.toFixed(1));
+      const activeLabel = Math.abs(activeRate - 2.0) < 0.05
+        ? `Skenario Moderat — Default Ilustrasi`
+        : `Skenario Aktif (Input Perusahaan)`;
+
+      const configs = [
+        { key: `conservative`, name: `Skenario Konservatif`, rate: 1.5, tag: `Batas Bawah`, isActive: Math.abs(activeRate - 1.5) < 0.05 },
+        { key: `active`, name: activeLabel, rate: activeRate, tag: `Tarif Aktif`, isActive: true },
+        { key: `progressive`, name: `Skenario Akseleratif`, rate: 3.0, tag: `Cadangan Cepat`, isActive: Math.abs(activeRate - 3.0) < 0.05 }
+      ];
+
+      // Ensure unique visual highlight on the active scenario
+      if (Math.abs(activeRate - 1.5) < 0.05 || Math.abs(activeRate - 3.0) < 0.05) {
+        configs[1] = { key: `illustration`, name: `Acuan Ilustrasi (Menunggu PP)`, rate: 2.0, tag: `Default 2,0%`, isActive: false };
+      }
+
+      return configs.map(cfg => ({
+        ...cfg,
+        sim: simulateProjection(metrics.totalMonthlyPayroll, cfg.rate, metrics.annualYield)
+      }));
+    }
+
+    function calculateSingleCohort(cohort) {
+      const bracket = PASAL_232_BRACKETS.find(b => b.id === Number(cohort.tenureId)) || PASAL_232_BRACKETS[5];
+      const count = Math.max(1, Math.round(Number(cohort.workersCount) || 1));
+      const wage = Math.max(0, Number(cohort.wage) || 0);
+      const multUp = Math.max(0, Number(cohort.multUp) || 0);
+      const multUpmk = Math.max(0, Number(cohort.multUpmk) || 0);
+      const p250 = Math.max(0, Number(cohort.pasal250Extra) || 0);
+
+      const upPerPerson = bracket.up * wage * multUp;
+      const upmkPerPerson = bracket.upmk * wage * multUpmk;
+      const totalPerPerson = upPerPerson + upmkPerPerson + p250;
+      const subtotal = totalPerPerson * count;
+
+      return {
+        bracket,
+        count,
+        wage,
+        multUp,
+        multUpmk,
+        p250,
+        upPerPerson,
+        upmkPerPerson,
+        totalPerPerson,
+        subtotal
+      };
+    }
+
+    // =========================================================================
+    // LOGIN & LOGOUT HANDLERS
+    // =========================================================================
+    function togglePasswordVisibility() {
+      const input = document.getElementById(`login-password`);
+      const btn = document.getElementById(`btn-toggle-pass`);
+      if (!input || !btn) return;
+      if (input.type === `password`) {
+        input.type = `text`;
+        btn.textContent = `Sembunyikan`;
+      } else {
+        input.type = `password`;
+        btn.textContent = `Tampilkan`;
+      }
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const userEl = document.getElementById(`login-username`);
+      const passEl = document.getElementById(`login-password`);
+      const errBox = document.getElementById(`login-error`);
+      const errText = document.getElementById(`login-error-text`);
+
+      if (!userEl || !passEl || !errBox || !errText) return;
+
+      const u = userEl.value.trim();
+      const p = passEl.value;
+
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        errBox.classList.add(`is-hidden`);
+        userEl.classList.remove(`has-error`);
+        passEl.classList.remove(`has-error`);
+        appState.isAuthenticated = true;
+        await saveAppState();
+        showAppShell();
+      } else {
+        errBox.classList.remove(`is-hidden`);
+        userEl.classList.add(`has-error`);
+        passEl.classList.add(`has-error`);
+        errText.textContent = `Username atau kata sandi tidak sesuai. Periksa kembali kredensial akses Anda.`;
+      }
+    }
+
+    async function handleLogout() {
+      appState.isAuthenticated = false;
+      await saveAppState();
+      const gate = document.getElementById(`login-gate`);
+      const shell = document.getElementById(`app-shell`);
+      const passEl = document.getElementById(`login-password`);
+      const errBox = document.getElementById(`login-error`);
+      if (shell) shell.classList.add(`is-hidden`);
+      if (gate) gate.classList.remove(`is-hidden`);
+      if (passEl) passEl.value = ``;
+      if (errBox) errBox.classList.add(`is-hidden`);
+    }
+
+    function showAppShell() {
+      const gate = document.getElementById(`login-gate`);
+      const shell = document.getElementById(`app-shell`);
+      if (gate) gate.classList.add(`is-hidden`);
+      if (shell) shell.classList.remove(`is-hidden`);
+
+      syncInputsFromState();
+      switchTab(appState.activeTab || `dashboard`, true);
+      recalculateAll();
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tabKey, skipSave = false) {
+      const validTabs = [`dashboard`, `parameters`, `projections`, `adequacy`, `legal`];
+      const target = validTabs.includes(tabKey) ? tabKey : `dashboard`;
+
+      validTabs.forEach(key => {
+        const btn = document.getElementById(`tab-btn-${key}`);
+        const panel = document.getElementById(`panel-${key}`);
+        const active = key === target;
+        if (btn) btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        if (panel) {
+          if (active) {
+            panel.classList.remove(`is-hidden`);
+          } else {
+            panel.classList.add(`is-hidden`);
+          }
+        }
+      });
+
+      appState.activeTab = target;
+      if (!skipSave) saveAppState();
+
+      // Resize Chart.js canvases once their panel is visible
+      setTimeout(() => {
+        Object.values(chartInstances).forEach(ch => {
+          if (ch && typeof ch.resize === `function`) ch.resize();
+        });
+      }, 30);
+    }
+
+    // =========================================================================
+    // SINKRONISASI INPUT & EVENT HANDLERS
+    // =========================================================================
+    function syncInputsFromState() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+
+      setVal(`input-workers`, appState.workers);
+      setVal(`input-base-salary`, appState.baseSalary);
+      setVal(`input-fixed-allowance`, appState.fixedAllowance);
+      setVal(`slider-contrib-rate`, appState.contribRate);
+      setVal(`input-contrib-rate`, appState.contribRate);
+      setVal(`slider-annual-yield`, appState.annualYield);
+      setVal(`input-annual-yield`, appState.annualYield);
+
+      const c = appState.claim;
+      setVal(`claim-fund-horizon`, c.fundHorizon);
+      setVal(`claim-custom-balance`, c.customBalance);
+      setVal(`claim-tenure-bracket`, c.tenureId);
+      setVal(`claim-workers-count`, c.workersCount);
+      setVal(`claim-reason-preset`, c.preset);
+      setVal(`claim-mult-up`, c.multUp);
+      setVal(`claim-mult-upmk`, c.multUpmk);
+      setVal(`claim-wage-override`, c.wageOverride);
+      setVal(`claim-pasal250-extra`, c.pasal250Extra);
+
+      const customWrap = document.getElementById(`claim-custom-balance-wrap`);
+      if (customWrap) {
+        if (c.fundHorizon === `custom`) customWrap.classList.remove(`is-hidden`);
+        else customWrap.classList.add(`is-hidden`);
+      }
+    }
+
+    function onParamChange() {
+      const workersEl = document.getElementById(`input-workers`);
+      const baseEl = document.getElementById(`input-base-salary`);
+      const allowEl = document.getElementById(`input-fixed-allowance`);
+
+      if (workersEl) appState.workers = clampNum(workersEl.value, 1, 100000, 50);
+      if (baseEl) appState.baseSalary = Math.max(0, Number(baseEl.value) || 0);
+      if (allowEl) appState.fixedAllowance = Math.max(0, Number(allowEl.value) || 0);
+
+      if (appState.claim.wageLinkedToCompany) {
+        appState.claim.wageOverride = appState.baseSalary + appState.fixedAllowance;
+        const wageEl = document.getElementById(`claim-wage-override`);
+        if (wageEl) wageEl.value = appState.claim.wageOverride;
+      }
+
+      recalculateAll();
+      saveAppState();
+    }
+
+    // Dual-handler slider/number sync (Tarif Iuran)
+    function syncRateFromSlider(val) {
+      const numEl = document.getElementById(`input-contrib-rate`);
+      const parsed = clampNum(val, 0.5, 10, 2.0);
+      if (numEl) numEl.value = parsed;
+      appState.contribRate = parsed;
+      recalculateAll();
+      saveAppState();
+    }
+
+    function syncRateFromInput(val) {
+      const sliderEl = document.getElementById(`slider-contrib-rate`);
+      const parsed = clampNum(val, 0.5, 10, 2.0);
+      if (sliderEl) sliderEl.value = parsed;
+      appState.contribRate = parsed;
+      recalculateAll();
+      saveAppState();
+    }
+
+    // Dual-handler slider/number sync (Imbal Hasil)
+    function syncYieldFromSlider(val) {
+      const numEl = document.getElementById(`input-annual-yield`);
+      const parsed = clampNum(val, 0, 15, 5.5);
+      if (numEl) numEl.value = parsed;
+      appState.annualYield = parsed;
+      recalculateAll();
+      saveAppState();
+    }
+
+    function syncYieldFromInput(val) {
+      const sliderEl = document.getElementById(`slider-annual-yield`);
+      const parsed = clampNum(val, 0, 15, 5.5);
+      if (sliderEl) sliderEl.value = parsed;
+      appState.annualYield = parsed;
+      recalculateAll();
+      saveAppState();
+    }
+
+    function selectScenarioRate(rate) {
+      const parsed = clampNum(rate, 0.5, 10, 2.0);
+      appState.contribRate = parsed;
+      syncInputsFromState();
+      recalculateAll();
+      saveAppState();
+    }
+
+    function fixBaseSalaryTo75() {
+      const fixedAllow = Math.max(0, Number(appState.fixedAllowance) || 0);
+      const minBase = Math.ceil(fixedAllow * 3);
+      appState.baseSalary = Math.max(minBase, 1000000);
+      if (appState.claim.wageLinkedToCompany) {
+        appState.claim.wageOverride = appState.baseSalary + fixedAllow;
+      }
+      syncInputsFromState();
+      recalculateAll();
+      saveAppState();
+    }
+
+    function applyCompanyPreset(type) {
+      if (type === `umkm`) {
+        appState.workers = 25;
+        appState.baseSalary = 4500000;
+        appState.fixedAllowance = 1000000;
+        appState.contribRate = 2.0;
+        appState.annualYield = 5.0;
+      } else if (type === `korporasi`) {
+        appState.workers = 200;
+        appState.baseSalary = 6500000;
+        appState.fixedAllowance = 1500000;
+        appState.contribRate = 2.0;
+        appState.annualYield = 6.0;
+      } else {
+        appState.workers = DEFAULT_STATE.workers;
+        appState.baseSalary = DEFAULT_STATE.baseSalary;
+        appState.fixedAllowance = DEFAULT_STATE.fixedAllowance;
+        appState.contribRate = DEFAULT_STATE.contribRate;
+        appState.annualYield = DEFAULT_STATE.annualYield;
+      }
+
+      if (appState.claim.wageLinkedToCompany) {
+        appState.claim.wageOverride = appState.baseSalary + appState.fixedAllowance;
+      }
+      syncInputsFromState();
+      recalculateAll();
+      saveAppState();
+    }
+
+    function handleResetParams(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik Lagi untuk Reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Default`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Default`;
+      applyCompanyPreset(`default`);
+    }
+
+    // Claim Tab Handlers
+    function onClaimParamChange() {
+      const horizonEl = document.getElementById(`claim-fund-horizon`);
+      const customBalEl = document.getElementById(`claim-custom-balance`);
+      const tenureEl = document.getElementById(`claim-tenure-bracket`);
+      const countEl = document.getElementById(`claim-workers-count`);
+      const p250El = document.getElementById(`claim-pasal250-extra`);
+      const customWrap = document.getElementById(`claim-custom-balance-wrap`);
+
+      if (horizonEl) appState.claim.fundHorizon = horizonEl.value;
+      if (customBalEl) appState.claim.customBalance = Math.max(0, Number(customBalEl.value) || 0);
+      if (tenureEl) appState.claim.tenureId = Number(tenureEl.value);
+      if (countEl) appState.claim.workersCount = Math.max(1, Math.round(Number(countEl.value) || 1));
+      if (p250El) appState.claim.pasal250Extra = Math.max(0, Number(p250El.value) || 0);
+
+      if (customWrap) {
+        if (appState.claim.fundHorizon === `custom`) customWrap.classList.remove(`is-hidden`);
+        else customWrap.classList.add(`is-hidden`);
+      }
+
+      recalculateAll();
+      saveAppState();
+    }
+
+    function applyClaimPreset(presetKey) {
+      appState.claim.preset = presetKey;
+      const preset = CLAIM_PRESETS[presetKey];
+      if (preset) {
+        appState.claim.multUp = preset.upMult;
+        appState.claim.multUpmk = preset.upmkMult;
+        const upEl = document.getElementById(`claim-mult-up`);
+        const upmkEl = document.getElementById(`claim-mult-upmk`);
+        if (upEl) upEl.value = preset.upMult;
+        if (upmkEl) upmkEl.value = preset.upmkMult;
+      }
+      recalculateAll();
+      saveAppState();
+    }
+
+    function onCustomMultiplierInput() {
+      const upEl = document.getElementById(`claim-mult-up`);
+      const upmkEl = document.getElementById(`claim-mult-upmk`);
+      const presetEl = document.getElementById(`claim-reason-preset`);
+
+      if (upEl) appState.claim.multUp = clampNum(upEl.value, 0, 5, 1.0);
+      if (upmkEl) appState.claim.multUpmk = clampNum(upmkEl.value, 0, 5, 1.0);
+      appState.claim.preset = `custom`;
+      if (presetEl) presetEl.value = `custom`;
+
+      recalculateAll();
+      saveAppState();
+    }
+
+    function onClaimWageInput() {
+      const wageEl = document.getElementById(`claim-wage-override`);
+      if (wageEl) {
+        appState.claim.wageOverride = Math.max(0, Number(wageEl.value) || 0);
+        appState.claim.wageLinkedToCompany = false;
+      }
+      recalculateAll();
+      saveAppState();
+    }
+
+    function syncClaimWageToCompany() {
+      appState.claim.wageLinkedToCompany = true;
+      appState.claim.wageOverride = (Number(appState.baseSalary) || 0) + (Number(appState.fixedAllowance) || 0);
+      const wageEl = document.getElementById(`claim-wage-override`);
+      if (wageEl) wageEl.value = appState.claim.wageOverride;
+      recalculateAll();
+      saveAppState();
+    }
+
+    function addCohortToBatch() {
+      const c = appState.claim;
+      appState.batchCohorts.push({
+        id: Date.now(),
+        tenureId: c.tenureId,
+        workersCount: c.workersCount,
+        multUp: c.multUp,
+        multUpmk: c.multUpmk,
+        wage: c.wageOverride,
+        pasal250Extra: c.pasal250Extra
+      });
+      recalculateAll();
+      saveAppState();
+    }
+
+    function removeBatchCohort(cohortId) {
+      appState.batchCohorts = appState.batchCohorts.filter(item => item.id !== cohortId);
+      recalculateAll();
+      saveAppState();
+    }
+
+    function clearBatchCohorts() {
+      appState.batchCohorts = [];
+      recalculateAll();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // RENDER & UPDATE SEMUA MODUL
+    // =========================================================================
+    function recalculateAll() {
+      const metrics = computeCompanyMetrics();
+      const scenarios = buildThreeScenarios(metrics);
+      const activeSim = simulateProjection(metrics.totalMonthlyPayroll, metrics.contribRate, metrics.annualYield);
+
+      renderDashboard(metrics, scenarios, activeSim);
+      renderParameters(metrics, activeSim);
+      renderProjections(metrics, activeSim);
+      renderAdequacy(metrics, activeSim);
+      renderLegalReferenceTable();
+    }
+
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function renderDashboard(metrics, scenarios, activeSim) {
+      setElText(`kpi-workers`, `${metrics.workers.toLocaleString(`id-ID`)} Orang`);
+      setElText(`kpi-total-wage`, formatRupiah(metrics.totalMonthlyPayroll));
+      setElText(`kpi-avg-wage`, `Rata-rata ${formatRupiah(metrics.wagePerWorker)} / pekerja`);
+      setElText(`kpi-monthly-contrib`, formatRupiah(metrics.monthlyContrib));
+
+      const rateDesc = Math.abs(metrics.contribRate - 2.0) < 0.05
+        ? `Tarif ${formatPct(metrics.contribRate, 1)} (Default ilustrasi menunggu PP)`
+        : `Tarif ${formatPct(metrics.contribRate, 1)} (Simulasi aktif perusahaan)`;
+      setElText(`kpi-contrib-rate`, rateDesc);
+
+      const y5End = activeSim.years[4].endBalance;
+      setElText(`kpi-year5-balance`, formatRupiah(y5End));
+      setElText(`kpi-year5-yield`, `Termasuk imbal hasil ${formatPct(metrics.annualYield, 1)} p.a.`);
+
+      const badge = document.getElementById(`dash-pasal150-badge`);
+      if (badge) {
+        if (metrics.isPasal150Compliant) {
+          badge.className = `stamp-tag is-positive`;
+          badge.textContent = `Pasal 150: Upah Pokok Patuh (${formatPct(metrics.basePropPct, 1)})`;
+        } else {
+          badge.className = `stamp-tag is-error`;
+          badge.textContent = `Pasal 150: Peringatan (${formatPct(metrics.basePropPct, 1)} < 75%)`;
+        }
+      }
+
+      // 3 Scenario Cards
+      const grid = document.getElementById(`scenario-cards-grid`);
+      if (grid) {
+        grid.innerHTML = scenarios.map(sc => {
+          const y1 = sc.sim.years[0].endBalance;
+          const y5 = sc.sim.years[4].endBalance;
+          const activeCls = sc.isActive ? ` is-active-scenario` : ``;
+          const tagCls = sc.isActive ? `stamp-tag is-navy` : `stamp-tag`;
+          const btnLabel = sc.isActive ? `Sedang Aktif` : `Terapkan Tarif ${formatPct(sc.rate, 1)}`;
+          const btnDisabled = sc.isActive ? ` disabled` : ``;
+          return `
+            <div class="figure-card${activeCls}">
+              <div class="toolbar-row" style="margin-bottom: var(--space-xs);">
+                <span class="label-voice">${sc.name}</span>
+                <span class="${tagCls}">${sc.tag}</span>
+              </div>
+              <div class="figure-value">${formatPct(sc.rate, 1)} <span style="font-size: 0.9rem; color: var(--on-surface-variant);">/ bulan</span></div>
+              <div style="display: grid; gap: var(--space-xs); margin: var(--space-sm) 0 var(--space-md); font-size: 0.875rem;">
+                <div class="toolbar-row">
+                  <span class="field-hint">Iuran Bulanan:</span>
+                  <strong class="tabular-num">${formatRupiah(sc.sim.monthlyContrib)}</strong>
+                </div>
+                <div class="toolbar-row">
+                  <span class="field-hint">Saldo Tahun ke-1:</span>
+                  <strong class="tabular-num">${formatRupiah(y1)}</strong>
+                </div>
+                <div class="toolbar-row">
+                  <span class="field-hint">Saldo Tahun ke-5:</span>
+                  <strong class="tabular-num">${formatRupiah(y5)}</strong>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" onclick="selectScenarioRate(${sc.rate})"${btnDisabled}>
+                ${btnLabel}
+              </button>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      // Dashboard Comparison Table
+      const tbody = document.getElementById(`dash-scenario-table-body`);
+      if (tbody) {
+        tbody.innerHTML = scenarios.map(sc => `
+          <tr class="${sc.isActive ? `is-highlight-row` : ``}">
+            <td>${sc.name} (${formatPct(sc.rate, 1)})</td>
+            <td class="num">${formatRupiah(sc.sim.monthlyContrib)}</td>
+            <td class="num">${formatRupiah(sc.sim.years[0].endBalance)}</td>
+            <td class="num">${formatRupiah(sc.sim.years[2].endBalance)}</td>
+            <td class="num">${formatRupiah(sc.sim.years[4].endBalance)}</td>
+          </tr>
+        `).join(``);
+      }
+
+      // Dashboard Chart
+      renderDashboardChart(scenarios);
+    }
+
+    function renderParameters(metrics) {
+      const propPct = metrics.basePropPct;
+      const pctText = formatPct(propPct, 2);
+      setElText(`param-prop-pct`, pctText);
+
+      const fill = document.getElementById(`param-prop-fill`);
+      const tag = document.getElementById(`param-pasal150-tag`);
+      const callout = document.getElementById(`param-pasal150-callout`);
+      const titleEl = document.getElementById(`param-pasal150-title`);
+      const descEl = document.getElementById(`param-pasal150-desc`);
+      const fixWrap = document.getElementById(`param-fix-wrap`);
+
+      if (fill) {
+        fill.style.width = `${Math.min(100, Math.max(0, propPct))}%`;
+        if (metrics.isPasal150Compliant) fill.classList.remove(`is-fail`);
+        else fill.classList.add(`is-fail`);
+      }
+
+      if (metrics.isPasal150Compliant) {
+        if (tag) {
+          tag.className = `stamp-tag is-positive`;
+          tag.textContent = `PATUH (\u2265 75%)`;
+        }
+        if (callout) callout.className = `callout is-positive`;
+        if (titleEl) titleEl.textContent = `Memenuhi Ketentuan Pasal 150 UU No. 27 Tahun 2026`;
+        if (descEl) descEl.textContent = `Proporsi upah pokok sebesar ${pctText} telah memenuhi batas minimal 75% dari jumlah upah pokok dan tunjangan tetap.`;
+        if (fixWrap) fixWrap.classList.add(`is-hidden`);
+      } else {
+        const minRequiredBase = Math.ceil(metrics.fixedAllowance * 3);
+        const shortage = Math.max(0, minRequiredBase - metrics.baseSalary);
+        if (tag) {
+          tag.className = `stamp-tag is-error`;
+          tag.textContent = `TIDAK PATUH (< 75%)`;
+        }
+        if (callout) callout.className = `callout is-error`;
+        if (titleEl) titleEl.textContent = `Peringatan Kepatuhan Pasal 150`;
+        if (descEl) {
+          descEl.textContent = metrics.wagePerWorker === 0
+            ? `Total upah dasar masih Rp 0. Masukkan nominal upah pokok dan tunjangan tetap.`
+            : `Proporsi upah pokok saat ini hanya ${pctText} (kurang dari batas minimal 75%). Dengan tunjangan tetap ${formatRupiah(metrics.fixedAllowance)}, upah pokok minimal adalah ${formatRupiah(minRequiredBase)} (selisih ${formatRupiah(shortage)}).`;
+        }
+        if (fixWrap) fixWrap.classList.remove(`is-hidden`);
+      }
+
+      setElText(`param-out-wage-per-worker`, formatRupiah(metrics.wagePerWorker));
+      setElText(`param-out-total-payroll`, formatRupiah(metrics.totalMonthlyPayroll));
+      setElText(`param-out-annual-payroll`, formatRupiah(metrics.annualPayroll));
+      setElText(`param-out-monthly-contrib`, formatRupiah(metrics.monthlyContrib));
+      setElText(`param-out-annual-contrib`, formatRupiah(metrics.monthlyContrib * 12));
+      setElText(`param-out-monthly-yield-rate`, formatPct(metrics.monthlyYieldRate * 100, 4));
+    }
+
+    function renderProjections(metrics, activeSim) {
+      const m12 = activeSim.months[11];
+      const y3 = activeSim.years[2];
+      const y5 = activeSim.years[4];
+
+      setElText(`proj-kpi-m12`, formatRupiah(m12.endBalance));
+      setElText(`proj-kpi-m12-sub`, `Pokok ${formatRupiah(m12.cumulativeContrib)} + Hasil ${formatRupiah(m12.cumulativeYield)}`);
+      setElText(`proj-kpi-y3`, formatRupiah(y3.endBalance));
+      setElText(`proj-kpi-y3-sub`, `Pokok ${formatRupiah(y3.cumulativeContrib)} + Hasil ${formatRupiah(y3.cumulativeYield)}`);
+      setElText(`proj-kpi-y5`, formatRupiah(y5.endBalance));
+      setElText(`proj-kpi-y5-sub`, `Pokok ${formatRupiah(y5.cumulativeContrib)} + Hasil ${formatRupiah(y5.cumulativeYield)}`);
+
+      const tbody12 = document.getElementById(`table-12m-body`);
+      if (tbody12) {
+        tbody12.innerHTML = activeSim.months.map(row => `
+          <tr class="${row.month === 12 ? `is-highlight-row` : ``}">
+            <td>Bulan ke-${row.month}</td>
+            <td class="num">${formatRupiah(row.startBalance)}</td>
+            <td class="num">${formatRupiah(row.contribution)}</td>
+            <td class="num">${formatRupiah(row.yieldAmt)}</td>
+            <td class="num">${formatRupiah(row.endBalance)}</td>
+          </tr>
+        `).join(``);
+      }
+
+      const tbody5y = document.getElementById(`table-5y-body`);
+      if (tbody5y) {
+        tbody5y.innerHTML = activeSim.years.map(row => `
+          <tr class="${row.year === 5 ? `is-highlight-row` : ``}">
+            <td>Tahun ke-${row.year}</td>
+            <td class="num">${formatRupiah(row.startBalance)}</td>
+            <td class="num">${formatRupiah(row.totalContrib)}</td>
+            <td class="num">${formatRupiah(row.totalYield)}</td>
+            <td class="num">${formatRupiah(row.endBalance)}</td>
+          </tr>
+        `).join(``);
+      }
+
+      renderProjectionCharts(activeSim);
+    }
+
+    function getReferenceFundBalance(activeSim) {
+      const h = appState.claim.fundHorizon;
+      if (h === `m6`) return { amount: activeSim.months[5].endBalance, label: `Proyeksi Saldo Bulan ke-6` };
+      if (h === `y1`) return { amount: activeSim.years[0].endBalance, label: `Proyeksi Saldo Tahun ke-1 (Bln 12)` };
+      if (h === `y2`) return { amount: activeSim.years[1].endBalance, label: `Proyeksi Saldo Tahun ke-2` };
+      if (h === `y3`) return { amount: activeSim.years[2].endBalance, label: `Proyeksi Saldo Tahun ke-3` };
+      if (h === `y5`) return { amount: activeSim.years[4].endBalance, label: `Proyeksi Saldo Tahun ke-5` };
+      return { amount: Math.max(0, Number(appState.claim.customBalance) || 0), label: `Saldo Dana Aktual Perusahaan` };
+    }
+
+    function renderAdequacy(metrics, activeSim) {
+      const c = appState.claim;
+      const singleCalc = calculateSingleCohort({
+        tenureId: c.tenureId,
+        workersCount: c.workersCount,
+        wage: c.wageOverride,
+        multUp: c.multUp,
+        multUpmk: c.multUpmk,
+        pasal250Extra: c.pasal250Extra
+      });
+
+      setElText(`claim-out-wage`, formatRupiah(singleCalc.wage));
+      setElText(`claim-out-up-months`, `${singleCalc.bracket.up}`);
+      setElText(`claim-out-up-mult`, `${singleCalc.multUp.toFixed(2).replace(`.`, `,`)}`);
+      setElText(`claim-out-up-per-person`, formatRupiah(singleCalc.upPerPerson));
+      setElText(`claim-out-upmk-months`, `${singleCalc.bracket.upmk}`);
+      setElText(`claim-out-upmk-mult`, `${singleCalc.multUpmk.toFixed(2).replace(`.`, `,`)}`);
+      setElText(`claim-out-upmk-per-person`, formatRupiah(singleCalc.upmkPerPerson));
+      setElText(`claim-out-p250-per-person`, formatRupiah(singleCalc.p250));
+      setElText(`claim-out-total-per-person`, formatRupiah(singleCalc.totalPerPerson));
+      setElText(`claim-out-count`, `${singleCalc.count}`);
+      setElText(`claim-out-cohort-total`, formatRupiah(singleCalc.subtotal));
+
+      // Batch cohorts rendering
+      const batchBody = document.getElementById(`batch-cohort-body`);
+      const batchResults = appState.batchCohorts.map(item => ({
+        id: item.id,
+        calc: calculateSingleCohort(item)
+      }));
+
+      if (batchBody) {
+        if (batchResults.length === 0) {
+          batchBody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--on-surface-variant); padding: var(--space-lg);">
+                Belum ada kelompok di daftar gabungan. Uji Kecukupan saat ini menggunakan kelompok aktif di sebelah kiri (${singleCalc.count} pekerja &middot; ${singleCalc.bracket.label}).
+              </td>
+            </tr>
+          `;
+        } else {
+          const totalBatchWorkers = batchResults.reduce((acc, r) => acc + r.calc.count, 0);
+          const totalBatchClaim = batchResults.reduce((acc, r) => acc + r.calc.subtotal, 0);
+          batchBody.innerHTML = batchResults.map(r => `
+            <tr>
+              <td>${r.calc.bracket.label} (${r.calc.multUp.toFixed(2)}x UP / ${r.calc.multUpmk.toFixed(2)}x UPMK)</td>
+              <td class="num">${r.calc.count} Org</td>
+              <td class="num">${formatRupiah(r.calc.wage)}</td>
+              <td class="num">${formatRupiah(r.calc.totalPerPerson)}</td>
+              <td class="num">${formatRupiah(r.calc.subtotal)}</td>
+              <td class="num">
+                <button type="button" class="btn btn-cream btn-sm" onclick="removeBatchCohort(${r.id})">Hapus</button>
+              </td>
+            </tr>
+          `).join(``) + `
+            <tr class="is-highlight-row">
+              <td>Total Gabungan (${batchResults.length} Kelompok)</td>
+              <td class="num">${totalBatchWorkers} Org</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">${formatRupiah(totalBatchClaim)}</td>
+              <td class="num"></td>
+            </tr>
+          `;
+        }
+      }
+
+      // Determine active claim total (batch if non-empty, otherwise single cohort)
+      const isBatchMode = batchResults.length > 0;
+      const totalClaim = isBatchMode
+        ? batchResults.reduce((acc, r) => acc + r.calc.subtotal, 0)
+        : singleCalc.subtotal;
+      const totalClaimWorkers = isBatchMode
+        ? batchResults.reduce((acc, r) => acc + r.calc.count, 0)
+        : singleCalc.count;
+
+      const fundRef = getReferenceFundBalance(activeSim);
+      const diff = fundRef.amount - totalClaim;
+      const isSurplus = diff >= 0;
+      const coveragePct = totalClaim > 0 ? (fundRef.amount / totalClaim) * 100 : 100;
+      const topUp = isSurplus ? 0 : Math.abs(diff);
+
+      const panel = document.getElementById(`adequacy-verdict-panel`);
+      if (panel) {
+        if (isSurplus) panel.classList.remove(`is-deficit`);
+        else panel.classList.add(`is-deficit`);
+      }
+
+      setElText(`verdict-status-word`, isSurplus ? `SURPLUS` : `DEFISIT`);
+      setElText(`verdict-diff-amount`, (diff >= 0 ? `+ ` : ``) + formatRupiah(diff));
+      setElText(`verdict-fund-balance`, formatRupiah(fundRef.amount));
+      setElText(`verdict-fund-source`, fundRef.label);
+      setElText(`verdict-total-claim`, formatRupiah(totalClaim));
+      setElText(
+        `verdict-claim-meta`,
+        isBatchMode
+          ? `${totalClaimWorkers} pekerja ter-PHK (Simulasi Gabungan)`
+          : `${totalClaimWorkers} pekerja ter-PHK (${singleCalc.bracket.label})`
+      );
+      setElText(`verdict-coverage-ratio`, totalClaim > 0 ? formatPct(coveragePct, 1) : `100,0%`);
+      setElText(`verdict-topup-need`, formatRupiah(topUp));
+      setElText(`verdict-topup-note`, isSurplus ? `Dana cadangan mencukupi klaim` : `Wajib ditutup dari kas perusahaan`);
+
+      renderAdequacyChart(fundRef.amount, totalClaim, isSurplus);
+    }
+
+    function renderLegalReferenceTable() {
+      const tbody = document.getElementById(`legal-pasal232-table`);
+      if (!tbody) return;
+      tbody.innerHTML = PASAL_232_BRACKETS.map(b => `
+        <tr>
+          <td>${b.label}</td>
+          <td class="num">${b.up} bulan upah</td>
+          <td class="num">${b.upmk} bulan upah</td>
+          <td class="num"><strong>${b.up + b.upmk} bulan upah</strong></td>
+        </tr>
+      `).join(``);
+    }
+
+    // =========================================================================
+    // CHART.JS RENDERING
+    // =========================================================================
+    function renderDashboardChart(scenarios) {
+      const canvas = document.getElementById(`chart-dashboard-scenarios`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const labels = [`Tahun 1`, `Tahun 2`, `Tahun 3`, `Tahun 4`, `Tahun 5`];
+      const colors = [
+        getCssToken(`--data-4`),
+        getCssToken(`--data-1`),
+        getCssToken(`--data-2`)
+      ];
+
+      const datasets = scenarios.map((sc, idx) => ({
+        label: `${sc.name} (${formatPct(sc.rate, 1)})`,
+        data: sc.sim.years.map(y => Math.round(y.endBalance)),
+        borderColor: colors[idx],
+        backgroundColor: colors[idx],
+        borderWidth: sc.isActive ? 3 : 2,
+        tension: 0.15,
+        pointRadius: 4
+      }));
+
+      if (chartInstances.dashboard) {
+        chartInstances.dashboard.data.labels = labels;
+        chartInstances.dashboard.data.datasets = datasets;
+        chartInstances.dashboard.update();
+        return;
+      }
+
+      chartInstances.dashboard = new Chart(canvas, {
+        type: `line`,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `bottom` },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: val => `Rp ` + (val / 1000000).toLocaleString(`id-ID`) + ` jt`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderProjectionCharts(activeSim) {
+      if (typeof Chart === `undefined`) return;
+
+      const cNavy = getCssToken(`--data-1`);
+      const cBrass = getCssToken(`--data-2`);
+      const cGreen = getCssToken(`--data-3`);
+
+      // 1. 12-Month Stacked Bar (Cumulative Principal vs Cumulative Yield)
+      const canvas12 = document.getElementById(`chart-proj-12m`);
+      if (canvas12) {
+        const labels12 = activeSim.months.map(m => `Bln ${m.month}`);
+        const dataPrincipal12 = activeSim.months.map(m => Math.round(m.cumulativeContrib));
+        const dataYield12 = activeSim.months.map(m => Math.round(m.cumulativeYield));
+
+        if (chartInstances.proj12m) {
+          chartInstances.proj12m.data.labels = labels12;
+          chartInstances.proj12m.data.datasets[0].data = dataPrincipal12;
+          chartInstances.proj12m.data.datasets[1].data = dataYield12;
+          chartInstances.proj12m.update();
+        } else {
+          chartInstances.proj12m = new Chart(canvas12, {
+            type: `bar`,
+            data: {
+              labels: labels12,
+              datasets: [
+                { label: `Pokok Iuran Kumulatif`, data: dataPrincipal12, backgroundColor: cNavy, borderRadius: 2 },
+                { label: `Imbal Hasil Akumulasi`, data: dataYield12, backgroundColor: cBrass, borderRadius: 2 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: `bottom` },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: { stacked: true },
+                y: {
+                  stacked: true,
+                  beginAtZero: true,
+                  ticks: {
+                    callback: val => `Rp ` + (val / 1000000).toLocaleString(`id-ID`) + ` jt`
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // 2. 5-Year Stacked Bar + Total
+      const canvas5y = document.getElementById(`chart-proj-5y`);
+      if (canvas5y) {
+        const labels5y = activeSim.years.map(y => `Tahun ${y.year}`);
+        const dataPrincipal5y = activeSim.years.map(y => Math.round(y.cumulativeContrib));
+        const dataYield5y = activeSim.years.map(y => Math.round(y.cumulativeYield));
+
+        if (chartInstances.proj5y) {
+          chartInstances.proj5y.data.labels = labels5y;
+          chartInstances.proj5y.data.datasets[0].data = dataPrincipal5y;
+          chartInstances.proj5y.data.datasets[1].data = dataYield5y;
+          chartInstances.proj5y.update();
+        } else {
+          chartInstances.proj5y = new Chart(canvas5y, {
+            type: `bar`,
+            data: {
+              labels: labels5y,
+              datasets: [
+                { label: `Akumulasi Iuran Pokok`, data: dataPrincipal5y, backgroundColor: cNavy, borderRadius: 2 },
+                { label: `Akumulasi Imbal Hasil Bersih`, data: dataYield5y, backgroundColor: cGreen, borderRadius: 2 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: `bottom` },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: { stacked: true },
+                y: {
+                  stacked: true,
+                  beginAtZero: true,
+                  ticks: {
+                    callback: val => `Rp ` + (val / 1000000).toLocaleString(`id-ID`) + ` jt`
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function renderAdequacyChart(fundAmount, claimAmount, isSurplus) {
+      const canvas = document.getElementById(`chart-adequacy`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const cFund = getCssToken(`--data-1`);
+      const cStatus = isSurplus ? getCssToken(`--positive`) : getCssToken(`--error`);
+      const labels = [`Saldo Dana Cadangan`, `Total Kewajiban Klaim PHK`];
+      const values = [Math.round(fundAmount), Math.round(claimAmount)];
+
+      if (chartInstances.adequacy) {
+        chartInstances.adequacy.data.datasets[0].data = values;
+        chartInstances.adequacy.data.datasets[0].backgroundColor = [cFund, cStatus];
+        chartInstances.adequacy.update();
+        return;
+      }
+
+      chartInstances.adequacy = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels,
+          datasets: [{
+            label: `Nilai Rupiah`,
+            data: values,
+            backgroundColor: [cFund, cStatus],
+            borderRadius: 2,
+            barThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => formatRupiah(ctx.parsed.y)
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: val => `Rp ` + (val / 1000000).toLocaleString(`id-ID`) + ` jt`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // EKSPOR CSV PROYEKSI
+    // =========================================================================
+    function exportProjectionCsv() {
+      const metrics = computeCompanyMetrics();
+      const sim = simulateProjection(metrics.totalMonthlyPayroll, metrics.contribRate, metrics.annualYield);
+
+      const lines = [
+        `Kalkulator Dana Cadangan Pesangon - UU No. 27 Tahun 2026`,
+        `Pekerja PKWTT,${metrics.workers}`,
+        `Upah Pokok Rata-rata,${metrics.baseSalary}`,
+        `Tunjangan Tetap Rata-rata,${metrics.fixedAllowance}`,
+        `Tarif Iuran Bulanan (%),${metrics.contribRate}`,
+        `Imbal Hasil Bersih p.a. (%),${metrics.annualYield}`,
+        ``,
+        `PROYEKSI 12 BULAN`,
+        `Bulan,Saldo Awal (Rp),Iuran Bulanan (Rp),Imbal Hasil (Rp),Saldo Akhir (Rp)`
+      ];
+
+      sim.months.forEach(m => {
+        lines.push(`${m.month},${Math.round(m.startBalance)},${Math.round(m.contribution)},${Math.round(m.yieldAmt)},${Math.round(m.endBalance)}`);
+      });
+
+      lines.push(``);
+      lines.push(`PROYEKSI 5 TAHUN`);
+      lines.push(`Tahun,Saldo Awal (Rp),Total Iuran Tahunan (Rp),Imbal Hasil Tahunan (Rp),Saldo Akhir (Rp)`);
+
+      sim.years.forEach(y => {
+        lines.push(`${y.year},${Math.round(y.startBalance)},${Math.round(y.totalContrib)},${Math.round(y.totalYield)},${Math.round(y.endBalance)}`);
+      });
+
+      const csvContent = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `proyeksi-dana-cadangan-pesangon-uu27-2026.csv`
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `proyeksi-dana-cadangan-pesangon-uu27-2026.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // INISIALISASI APLIKASI
+    // =========================================================================
+    async function initApp() {
+      await loadAppState();
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+
+      if (appState.isAuthenticated) {
+        showAppShell();
+      } else {
+        const gate = document.getElementById(`login-gate`);
+        const shell = document.getElementById(`app-shell`);
+        if (gate) gate.classList.remove(`is-hidden`);
+        if (shell) shell.classList.add(`is-hidden`);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
